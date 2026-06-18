@@ -61,7 +61,7 @@ public class OSProcessInfoHandler extends DefaultResponder {
             ObjectMapper mapper = new ObjectMapper();
 
             Object result = consoleParser.parse();
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     Response.Status.OK,
                     "application/json",
                     mapper.writerWithDefaultPrettyPrinter().writeValueAsString(result));

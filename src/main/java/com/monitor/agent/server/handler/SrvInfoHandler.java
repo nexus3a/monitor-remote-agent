@@ -22,6 +22,7 @@ import com.monitor.agent.server.config.OneCServerConfig;
 import com.monitor.agent.server.filter.Filter;
 import com.monitor.parser.onec.srvinfo.OneCSrvInfo;
 import com.monitor.parser.onec.srvinfo.OneCSrvInfoRecord;
+import com.monitor.util.FileUtil;
 import fi.iki.elonen.NanoHTTPD;
 import fi.iki.elonen.NanoHTTPD.Response;
 import fi.iki.elonen.router.RouterNanoHTTPD;
@@ -69,11 +70,13 @@ public class SrvInfoHandler extends DefaultResponder {
             }
 
             if (catalog == null) {
-                return NanoHTTPD.newFixedLengthResponse(
+                return Responses.newFixedLengthResponse(
                         NanoHTTPD.Response.Status.OK,
                         "application/json",
                         "{}");
             }
+            
+            FileUtil.checkForLocalResources(catalog);
             
             // получаем глобальный фильтр значений записей лог-файлов; он будет
             // комбинироваться с фильтрами, указанными в конфигурационном файле
@@ -94,7 +97,7 @@ public class SrvInfoHandler extends DefaultResponder {
 
             ObjectMapper mapper = new ObjectMapper();
             String json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(srvInfo);
-            response = NanoHTTPD.newFixedLengthResponse(
+            response = Responses.newFixedLengthResponse(
                     NanoHTTPD.Response.Status.OK,
                     "application/json",
                     json);

@@ -37,7 +37,7 @@ public class ContinueServerHandler extends DefaultResponder {
         try {
             Server server = uriResource.initParameter(Server.class);
             server.continueServer();
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     NanoHTTPD.Response.Status.OK,
                     NanoHTTPD.MIME_PLAINTEXT,
                     "OK");

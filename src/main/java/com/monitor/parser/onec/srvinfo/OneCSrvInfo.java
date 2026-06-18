@@ -70,24 +70,26 @@ public class OneCSrvInfo {
         OneCSrvInfoRecord srvRecord = readRecord(new OneCSrvInfoParser(), srvInfo, filter);
         
         ArrayList<OneCSrvInfoRecord> clusters = (ArrayList<OneCSrvInfoRecord>) srvRecord.get("clusters");
-        for (OneCSrvInfoRecord cluster : clusters) {
-            
-            String clusterCatalog = "reg_" + (String) cluster.get("port");
-            
-            File clusterInfoCatalog = new File(srvInfoCatalog, clusterCatalog);
-            String clusterInfoPath = clusterInfoCatalog.getCanonicalPath();
-            if (!clusterInfoCatalog.exists() || !clusterInfoCatalog.isDirectory()) {
-                throw new IOException("\"" + clusterInfoPath + "\" is not a directory or doesn't exists");
-            }
+        if (clusters != null) {
+            for (OneCSrvInfoRecord cluster : clusters) {
 
-            File clusterInfo = new File(clusterInfoCatalog, "1CV8Clst.lst");
-            if (!clusterInfo.exists() || !clusterInfo.isFile()) {
-                throw new IOException("can't find 1CV8Clst.lst in \"" + clusterInfoPath + "\" directory");
-            }
+                String clusterCatalog = "reg_" + (String) cluster.get("port");
 
-            OneCSrvInfoRecord clusterRecord = readRecord(new OneCClusterInfoParser(), clusterInfo, filter);
-            clusterRecord.remove("cluster"); // дублирует информацию из srvRecord
-            cluster.putAll(clusterRecord);
+                File clusterInfoCatalog = new File(srvInfoCatalog, clusterCatalog);
+                String clusterInfoPath = clusterInfoCatalog.getCanonicalPath();
+                if (!clusterInfoCatalog.exists() || !clusterInfoCatalog.isDirectory()) {
+                    throw new IOException("\"" + clusterInfoPath + "\" is not a directory or doesn't exists");
+                }
+
+                File clusterInfo = new File(clusterInfoCatalog, "1CV8Clst.lst");
+                if (!clusterInfo.exists() || !clusterInfo.isFile()) {
+                    throw new IOException("can't find 1CV8Clst.lst in \"" + clusterInfoPath + "\" directory");
+                }
+
+                OneCSrvInfoRecord clusterRecord = readRecord(new OneCClusterInfoParser(), clusterInfo, filter);
+                clusterRecord.remove("cluster"); // дублирует информацию из srvRecord
+                cluster.putAll(clusterRecord);
+            }
         }
         
         return srvRecord;

@@ -113,4 +113,12 @@ public class FileUtil {
     }
     
     
+    public static void checkForLocalResources(String pathName) throws FileLocationException {
+        String p = pathName.trim();
+        if (p.startsWith("\\\\") || p.startsWith("//")) {
+            throw new FileLocationException("Only local file resources are allowed. Found: " + pathName);
+        }
+    }
+
+    
 }

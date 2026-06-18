@@ -30,6 +30,8 @@ import org.apache.commons.lang.builder.ToStringBuilder;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.monitor.agent.server.filter.Filter;
+import com.monitor.util.FileLocationException;
+import com.monitor.util.FileUtil;
 import java.io.UnsupportedEncodingException;
 
 public class FilesConfig {
@@ -54,7 +56,8 @@ public class FilesConfig {
         return paths;
     }
 
-    public void setPaths(List<String> paths) {
+    public void setPaths(List<String> paths) throws FileLocationException {
+        checkForLocalResources(paths);
         this.paths = paths;
     }
 
@@ -123,6 +126,12 @@ public class FilesConfig {
         this.encoding = encoding;
     }
 
+    private void checkForLocalResources(List<String> paths) throws FileLocationException {
+        for (String path : paths) {
+            FileUtil.checkForLocalResources(path);
+        }
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this).
@@ -133,4 +142,5 @@ public class FilesConfig {
                 append("encoding", encoding).
                 toString();
     }
+
 }

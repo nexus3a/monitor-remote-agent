@@ -2,6 +2,7 @@ package com.monitor.agent.server;
 
 import ch.qos.logback.classic.Level;
 import static ch.qos.logback.classic.Level.TRACE;
+import static ch.qos.logback.classic.Level.ERROR;
 import ch.qos.logback.classic.encoder.PatternLayoutEncoder;
 import ch.qos.logback.core.Appender;
 import ch.qos.logback.core.ConsoleAppender;
@@ -15,6 +16,8 @@ import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.encoder.Encoder;
 import com.monitor.agent.server.handler.DefaultResponder;
+import java.io.OutputStream;
+import java.io.PrintStream;
 import java.util.Iterator;
 import org.slf4j.LoggerFactory;
 
@@ -31,6 +34,43 @@ public class ServerLog {
     private String logfile = "logs/process/process.log";
     
     
+    // Вспомогательный класс для преобразования потока в лог
+    //
+    static class LoggingOutputStream extends OutputStream {
+        private final Logger logger;
+        private final String level;
+        private final StringBuilder buffer = new StringBuilder();
+
+        public LoggingOutputStream(Logger logger, String level) {
+            this.logger = logger;
+            this.level = level;
+        }
+
+        @Override
+        public void write(int b) {
+            char c = (char) b;
+            if (c == '\n' || c == '\r') {
+                if (buffer.length() > 0) {
+                    logMessage(buffer.toString().trim());
+                    buffer.setLength(0);
+                }
+            }
+            else {
+                buffer.append(c);
+            }
+        }
+
+        private void logMessage(String message) {
+            if ("ERROR".equals(level)) {
+                logger.error(message);
+            }
+            else {
+                logger.info(message);
+            }
+        }
+    }
+
+
     public ServerLog() {
     }
 
@@ -129,11 +169,31 @@ public class ServerLog {
         encoder.setPattern("%d %p %c{1} - %m%n");
         encoder.start();
         
-        Logger rootLogger = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
-        rootLogger.setLevel(level);
+        // переключение логирования stdout на вывод в файл с прокруткой
+        //
+        Logger l = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger("STDOUT");
+        String accessLogfile = "logs/stdout/stdout.log";
+        appender = createRollingFileAppender(accessLogfile, encoder, logfileSize, logfileNumber);
+        l.setAdditive(false);
+        l.setLevel(TRACE);
+        l.addAppender(appender);
+        System.setOut(new PrintStream(new LoggingOutputStream(l, "INFO"), true));
+
+        // переключение логирования stderr на вывод в файл с прокруткой
+        //
+        l = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger("STDERR");
+        accessLogfile = "logs/stderr/stderr.log";
+        appender = createRollingFileAppender(accessLogfile, encoder, logfileSize, logfileNumber);
+        l.setAdditive(false);
+        l.setLevel(ERROR);
+        l.addAppender(appender);
+        System.setErr(new PrintStream(new LoggingOutputStream(l, "ERROR"), true));
 
         // логирование по умолчанию
         //
+        Logger rootLogger = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+        rootLogger.setLevel(level);
+
         if (logfile == null) {
             appender = findConsoleAppender(rootLogger);
             if (appender == null) {
@@ -153,7 +213,7 @@ public class ServerLog {
         
         // логирование FileWatcher
         //
-        Logger l = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(FileWatcher.class);
+        l = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(FileWatcher.class);
         l.setLevel(Level.OFF);
         if (debugWatchers) {
             l.setAdditive(false);
@@ -174,7 +234,7 @@ public class ServerLog {
         // включение логирования запросов к Агенту
         //
         l = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(DefaultResponder.class);
-        String accessLogfile = "logs/access/access.log";
+        accessLogfile = "logs/access/access.log";
         appender = createRollingFileAppender(accessLogfile, encoder, logfileSize, logfileNumber);
         l.setAdditive(false);
         l.setLevel(TRACE);

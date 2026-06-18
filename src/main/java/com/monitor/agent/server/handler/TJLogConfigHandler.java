@@ -29,6 +29,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Map;
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -50,6 +51,17 @@ public class TJLogConfigHandler extends DefaultResponder {
     private static Document readXml(String data) 
             throws ParserConfigurationException, SAXException, IOException {
         DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
+        
+        // настройки для предотвращения XXE-атак:
+        // запрещают использование внешних сущностей и DTD (Document Type Definition)
+        //
+        documentBuilderFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        documentBuilderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        documentBuilderFactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+        documentBuilderFactory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        documentBuilderFactory.setXIncludeAware(false);
+        documentBuilderFactory.setExpandEntityReferences(false);
+        
         DocumentBuilder documentBuilder = documentBuilderFactory.newDocumentBuilder();
         return documentBuilder.parse(new BufferedInputStream(new ByteArrayInputStream(data.getBytes("UTF-8"))));
     }
@@ -128,7 +140,7 @@ public class TJLogConfigHandler extends DefaultResponder {
                     throw new IllegalStateException("Ошибка при записи данных в logcfg.xml", ioe);
                 }
 
-                response = NanoHTTPD.newFixedLengthResponse(
+                response = Responses.newFixedLengthResponse(
                         NanoHTTPD.Response.Status.OK,
                         NanoHTTPD.MIME_PLAINTEXT,
                         "OK");
@@ -153,7 +165,7 @@ public class TJLogConfigHandler extends DefaultResponder {
                     throw new IllegalStateException("Файл \"logcfg.xml\" не распознан как файл формата XML", ex);
                 }
                 
-                response = NanoHTTPD.newChunkedResponse(
+                response = Responses.newChunkedResponse(
                         NanoHTTPD.Response.Status.OK,
                         NanoHTTPD.MIME_PLAINTEXT,
                         fis);
@@ -161,12 +173,12 @@ public class TJLogConfigHandler extends DefaultResponder {
             }
         }
         catch (Exception ex) {
-            response = NanoHTTPD.newFixedLengthResponse(
+            response = Responses.newFixedLengthResponse(
                     NanoHTTPD.Response.Status.BAD_REQUEST,
                     NanoHTTPD.MIME_PLAINTEXT,
                     ex.getMessage());
         }
-
+        
         return response;
     }
     

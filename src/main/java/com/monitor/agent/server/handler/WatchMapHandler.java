@@ -63,13 +63,13 @@ public class WatchMapHandler extends DefaultResponder {
 
             ObjectMapper mapper = new ObjectMapper();
             String json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(model);
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     NanoHTTPD.Response.Status.OK,
                     NanoHTTPD.MIME_PLAINTEXT,
                     json);
         }
         catch (Exception ex) {
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     NanoHTTPD.Response.Status.INTERNAL_ERROR,
                     NanoHTTPD.MIME_PLAINTEXT,
                     ex.getLocalizedMessage());

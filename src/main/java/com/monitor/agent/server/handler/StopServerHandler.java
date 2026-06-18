@@ -46,7 +46,7 @@ public class StopServerHandler extends DefaultResponder {
             }
         }).start();
 
-        return NanoHTTPD.newFixedLengthResponse(
+        return Responses.newFixedLengthResponse(
                 NanoHTTPD.Response.Status.OK,
                 NanoHTTPD.MIME_PLAINTEXT,
                 "OK");

@@ -44,7 +44,7 @@ import org.slf4j.*;
 public class Server {
 
     private static final Logger logger = LoggerFactory.getLogger(Server.class);
-    private static final String AGENT_VERSION = "2.9.11";
+    private static final String AGENT_VERSION = "2.9.12";
     public  static final String SERVER_JKS_NAME = "monitor-remote-agent.jks";
     public  static final String SERVER_JKS_PASSWORD = "monitor";
     private static final int SOCKET_READ_TIMEOUT = 20_000;

@@ -78,13 +78,13 @@ public abstract class DefaultResponder implements UriResponder {
         model.put("stacktrace", stackTrace == null ? "" : stackTrace);
         ObjectMapper mapper = new ObjectMapper();
         try {
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     status, 
                     "application/json", 
                     mapper.writeValueAsString(model));
         }
         catch (JsonProcessingException ex) {
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     status, 
                     "application/json", 
                     String.format("{ \"status\":\"%s\", \"description\":\"%s\", \"message\":\"%s\", \"stacktrace\":\"%s\" }", 
@@ -141,7 +141,7 @@ public abstract class DefaultResponder implements UriResponder {
     }
     
     public Response badTokenResponse() {
-        return NanoHTTPD.newFixedLengthResponse(
+        return Responses.newFixedLengthResponse(
                 NanoHTTPD.Response.Status.UNAUTHORIZED,
                 NanoHTTPD.MIME_PLAINTEXT,
                 "BAD_TOKEN");

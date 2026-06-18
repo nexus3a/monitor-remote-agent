@@ -70,7 +70,7 @@ public class ConfigHandler extends DefaultResponder {
                 config.encodePasswords(); // перед записью шифруем пароли кластера
                 configManager.setConfig(config).writeConfiguration();
                 server.initializeFileWatchers();
-                response = NanoHTTPD.newFixedLengthResponse(
+                response = Responses.newFixedLengthResponse(
                         NanoHTTPD.Response.Status.OK,
                         NanoHTTPD.MIME_PLAINTEXT,
                         "OK");
@@ -78,7 +78,7 @@ public class ConfigHandler extends DefaultResponder {
             else {
                 Configuration config = configManager.getConfig();
                 String json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(config);
-                response = NanoHTTPD.newFixedLengthResponse(
+                response = Responses.newFixedLengthResponse(
                         NanoHTTPD.Response.Status.OK,
                         "application/json",
                         json);

@@ -258,13 +258,13 @@ public class LogRecordsHandler extends DefaultResponder {
         
         }
         catch (Exception ex) {
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     NanoHTTPD.Response.Status.BAD_REQUEST,
                     NanoHTTPD.MIME_PLAINTEXT,
                     ex.getMessage());
         }
         
-        Response response = NanoHTTPD.newChunkedResponse(
+        Response response = Responses.newChunkedResponse(
                 NanoHTTPD.Response.Status.OK,
                 "application/json",
                 pipe.getInput());

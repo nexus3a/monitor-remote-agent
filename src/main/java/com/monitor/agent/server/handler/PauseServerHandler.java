@@ -38,7 +38,7 @@ public class PauseServerHandler extends DefaultResponder {
         
         try {
             server.pauseServer();
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     NanoHTTPD.Response.Status.OK,
                     NanoHTTPD.MIME_PLAINTEXT,
                     "OK");

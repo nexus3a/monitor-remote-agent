@@ -309,12 +309,13 @@ public class AccessibilityHandler extends DefaultResponder {
             if (wildcard != null && wildcard.isEmpty()) {
                 throw new IllegalArgumentException("empty \"file\" parameter");
             }
+            FileUtil.checkForLocalResources(wildcard);
 
             if (wildcard != null) {
                 wildcard = wildcard.replaceAll(AGENT_WORKDIR_MASK, new File("").getAbsolutePath().replaceAll("\\\\", "/"));
                 wildcard = wildcard.replaceAll(AGENT_CONFIG_MASK, new File(server.getConfig()).getAbsolutePath().replaceAll("\\\\", "/"));
                 ObjectMapper mapper = new ObjectMapper();
-                return NanoHTTPD.newFixedLengthResponse(
+                return Responses.newFixedLengthResponse(
                         NanoHTTPD.Response.Status.OK,
                         "application/json",
                         mapper.writerWithDefaultPrettyPrinter().writeValueAsString(checkWildcard(wildcard)));
@@ -381,14 +382,14 @@ public class AccessibilityHandler extends DefaultResponder {
             }
 
             ObjectMapper mapper = new ObjectMapper();
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     NanoHTTPD.Response.Status.OK,
                     "application/json",
                     mapper.writerWithDefaultPrettyPrinter().writeValueAsString(configTests));
         
         }
         catch (Exception ex) {
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     NanoHTTPD.Response.Status.INTERNAL_ERROR,
                     NanoHTTPD.MIME_PLAINTEXT,
                     StringUtil.toString(ex));

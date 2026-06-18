@@ -32,7 +32,7 @@ public class VersionHandler extends DefaultResponder {
         
         super.get(uriResource, urlParams, session);
         
-        return NanoHTTPD.newFixedLengthResponse(
+        return Responses.newFixedLengthResponse(
                 NanoHTTPD.Response.Status.OK,
                 NanoHTTPD.MIME_PLAINTEXT,
                 Server.version());

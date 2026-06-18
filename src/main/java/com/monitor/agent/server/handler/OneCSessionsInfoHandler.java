@@ -290,7 +290,7 @@ public class OneCSessionsInfoHandler extends DefaultResponder {
                     }
 
                     String json = mapper.writeValueAsString(serversInfo);
-                    return NanoHTTPD.newFixedLengthResponse(
+                    return Responses.newFixedLengthResponse(
                             NanoHTTPD.Response.Status.OK,
                             "application/json",
                             json);
@@ -304,7 +304,7 @@ public class OneCSessionsInfoHandler extends DefaultResponder {
                 // не удалось заблокировать секцию для получения данных -
                 // выведем в поток служебную запись
                 //
-                return NanoHTTPD.newFixedLengthResponse(
+                return Responses.newFixedLengthResponse(
                         NanoHTTPD.Response.Status.TOO_MANY_REQUESTS,
                         NanoHTTPD.MIME_PLAINTEXT,
                         SECTION_LOCKED_MESSAGE);
@@ -320,7 +320,7 @@ public class OneCSessionsInfoHandler extends DefaultResponder {
             catch (Exception ex) {
                 logger.error("Exception while disconnectiong RAS Agent", ex);
             }
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     NanoHTTPD.Response.Status.INTERNAL_ERROR,
                     NanoHTTPD.MIME_PLAINTEXT,
                     e.getMessage());

@@ -75,13 +75,13 @@ public class AckHandler extends DefaultResponder {
             }
         }
         catch (Exception ex) {
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     NanoHTTPD.Response.Status.BAD_REQUEST,
                     NanoHTTPD.MIME_PLAINTEXT,
                     ex.getLocalizedMessage());
         }
         
-        return NanoHTTPD.newFixedLengthResponse(
+        return Responses.newFixedLengthResponse(
                 NanoHTTPD.Response.Status.OK,
                 NanoHTTPD.MIME_PLAINTEXT,
                 "OK");

@@ -185,13 +185,13 @@ public class DumpsInfoHandler extends DefaultResponder {
             result = objectMapper.writeValueAsString(collect);
         }
         catch (Exception ex) {
-            return NanoHTTPD.newFixedLengthResponse(
+            return Responses.newFixedLengthResponse(
                     NanoHTTPD.Response.Status.BAD_REQUEST,
                     NanoHTTPD.MIME_PLAINTEXT,
                     ex.getClass().getName() + ": " + ex.getMessage());
         }
 
-        return NanoHTTPD.newFixedLengthResponse(
+        return Responses.newFixedLengthResponse(
                 NanoHTTPD.Response.Status.OK,
                 NanoHTTPD.MIME_PLAINTEXT,
                 result);
