@@ -33,7 +33,8 @@ public class StringUtil {
 
 
     public static String right(String str, int count) {
-        return str.substring(str.length() - count);
+        int start = str.length() <= count ? 0 : str.length() - count;
+        return str.substring(start);
     }
 
     
@@ -106,6 +107,26 @@ public class StringUtil {
             ex.printStackTrace(pw);
         }
         return sw.toString();
+    }
+    
+    
+    public static int toSafeInteger(String strDigit) {
+        String compact = strDigit.replaceAll(" ", "");
+        if (compact.isEmpty()) {
+            return 0;
+        }
+        if (compact.substring(0, 1).equals("-")) {
+            return -1;
+        }
+        String strMaxInt = String.valueOf(Integer.MAX_VALUE).replaceAll(" ", ""); // 2147483647
+        if (strMaxInt.length() > compact.length()) {
+            return Integer.parseInt(compact);
+        }
+        compact = compact.substring(0, strMaxInt.length());
+        if (compact.compareTo(strMaxInt) > 0) {
+            return Integer.MAX_VALUE;
+        }
+        return Integer.parseInt(compact);
     }
 
     

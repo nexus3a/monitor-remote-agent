@@ -29,6 +29,7 @@ import com.monitor.parser.reader.ParserFileReader;
 import com.monitor.parser.reader.ParserByteListStorage;
 import com.monitor.parser.reader.ParserRecordsStorage;
 import com.monitor.parser.reader.ParserStreamStorage;
+import com.monitor.util.StringUtil;
 import fi.iki.elonen.NanoHTTPD;
 import fi.iki.elonen.NanoHTTPD.Response;
 import fi.iki.elonen.router.RouterNanoHTTPD;
@@ -85,7 +86,7 @@ public class LogRecordsHandler extends DefaultResponder {
                     // получаем максимальное количество записей лога, которые нужно
                     // вернуть клиенту; если не указано - берём из глобальных настроек
                     //
-                    int maxRecords = Integer.parseInt((String) parameters.get("max", String.valueOf(server.getSpoolSize())));
+                    int maxRecords = StringUtil.toSafeInteger((String) parameters.get("max", String.valueOf(server.getSpoolSize())));
 
                     // получаем глобальный фильтр значений записей лог-файлов; он будет
                     // комбинироваться с фильтрами, указанными в конфигурационном файле
@@ -115,7 +116,7 @@ public class LogRecordsHandler extends DefaultResponder {
                     // в символах, то вернётся значение в виде "значение-параметра-(... ещё N симв.)";
                     // используем значение 0 для указания того, что ограничений на длину нет
                     //
-                    int maxTokenLen = Integer.parseInt((String) parameters.get("max-token-length", "-1"));
+                    int maxTokenLen = StringUtil.toSafeInteger((String) parameters.get("max-token-length", "-1"));
                     maxTokenLen = (maxTokenLen == -1) ? ParserParameters.MAX_TOKEN_LENGTH : maxTokenLen;
 
                     // получаем задержку времени, которую можно использовать для уменьшения нагрузки
@@ -123,7 +124,7 @@ public class LogRecordsHandler extends DefaultResponder {
                     // но и скорость разбора увеличивается; задержка = 0 - то же самое, что без задержки,
                     // задержка более 5мс опасна - производительность резко падает
                     //
-                    int delay = Integer.parseInt((String) parameters.get("delay", "0"));
+                    int delay = StringUtil.toSafeInteger((String) parameters.get("delay", "0"));
 
                     // получаем признак "компактного" вывода данных лог-файлов (используется в журнале
                     // регистрации), когда для первого упоминания объекта лог-файла (например, "Метаданынх")

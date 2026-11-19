@@ -89,7 +89,7 @@ public class OneCSrvInfoParser implements LogParser {
     
     // Key-Value Record - номера позиций файла с началом и окончанием 
     // ключа и значения для одной записи лога; предполагаем, что количество
-    // пар ключ-значение в одной записи не более 256
+    // пар ключ-значение в одной записи не более KeyValuesRecord.MAX_RECORDS
     //
     private KeyValuesRecord kvrc = new KeyValuesRecord();
 
@@ -116,7 +116,7 @@ public class OneCSrvInfoParser implements LogParser {
     
     
     protected static class KeyValuesRecord {
-        private static final int MAX_RECORDS = 256;
+        private static final int MAX_RECORDS = 256 * 4 * 16;
         public final KeyValueBounds[] kv = new KeyValueBounds[MAX_RECORDS];
         public final OneCSrvInfoRecord lr = new OneCSrvInfoRecord();
         public long endsAt = 0;                           // позиция конца записи в файле

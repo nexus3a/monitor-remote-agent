@@ -284,7 +284,7 @@ public class FilterValue extends Filter {
                 ifPropertyNotExists = Boolean.parseBoolean(String.valueOf(fields.get(key)));
             }
             else {
-                throw new UnsupportedEncodingException(key + " not supported");
+                throw new UnsupportedEncodingException(key + " is not supported");
             }
         }
         
